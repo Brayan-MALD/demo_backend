@@ -1,0 +1,118 @@
+INSTRUCCIONES PARA CONFIGURAR EL BACKEND
+1. 📥 INSTALACIÓN INICIAL
+bash
+# Clonar el repositorio
+git clone [url-del-repositorio]
+cd backend-proyecto-final
+
+# Instalar dependencias
+npm install
+2. 🗄️ CONFIGURAR BASE DE DATOS
+A. Crear archivo .env (NUEVO)
+
+env
+# Conexión MySQL (elegir UNA opción)
+DATABASE_URL="mysql://root:@localhost:3306/parches_db"
+
+# O si usas contraseña:
+# DATABASE_URL="mysql://root:tu_password@localhost:3306/parches_db"
+
+# Clave JWT (inventar cualquier texto)
+JWT_SECRET="clave_super_segura_parches_app_2025"
+
+# Configuración servidor
+PORT=3000
+NODE_ENV=development
+B. Configurar MySQL
+
+Abrir XAMPP/WAMP
+
+Iniciar MySQL
+
+Abrir phpMyAdmin (http://localhost/phpmyadmin)
+
+Crear base de datos: parches_db
+
+C. Sincronizar base de datos
+
+bash
+# Generar cliente Prisma
+npx prisma generate
+
+# Crear tablas automáticamente
+npx prisma db push
+3. 🎯 EJECUTAR EL SERVIDOR
+bash
+# Modo desarrollo (recomendado)
+npm run start:dev
+
+# Verificar que funciona
+# El servidor estará en: http://localhost:3000
+4. 📊 DATOS DE PRUEBA (OPCIONAL)
+bash
+# Ejecutar script de datos demo
+npm run seed
+🔗 ENDPOINTS PRINCIPALES
+Autenticación:
+http
+POST /auth/register
+Content-Type: application/json
+
+{
+  "email": "usuario@ejemplo.com",
+  "nombre": "Nombre Usuario", 
+  "password": "password123",
+  "fechaNacimiento": "2000-01-01T00:00:00.000Z"
+}
+http
+POST /auth/login
+Content-Type: application/json
+
+{
+  "email": "usuario@ejemplo.com",
+  "password": "password123"
+}
+Módulos Principales:
+http
+GET    /usuarios           # Listar usuarios
+GET    /parches            # Listar parches
+GET    /eventos            # Listar eventos  
+GET    /lugares            # Listar lugares
+GET    /amigos/usuario/1/amigos  # Amigos de usuario 1
+🛠️ TROUBLESHOOTING
+Error: "Cannot find module"
+bash
+npm install
+Error: "Database connection"
+Verificar MySQL está corriendo
+
+Revisar .env tiene DATABASE_URL correcta
+
+Verificar base de datos parches_db existe
+
+Error: "JWT secret"
+Verificar .env tiene JWT_SECRET
+
+ESTRUCTURA DEL PROYECTO
+text
+backend-proyecto-final/
+├── src/
+│   ├── auth/          # Autenticación JWT
+│   ├── usuarios/      # Gestión usuarios
+│   ├── parches/       # Grupos de amigos
+│   ├── eventos/       # Eventos y asistencia
+│   ├── lugares/       # Lugares y precios
+│   ├── amigos/        # Sistema de amistad
+│   └── prisma/        # Configuración BD
+├── prisma/
+│   ├── schema.prisma  # Modelo de base de datos
+│   └── seed.ts        # Datos de prueba
+└── package.json       # Dependencias
+PARA CONECTAR CON FRONTEND
+URL Base: http://localhost:3000
+
+Headers: Content-Type: application/json
+
+Autenticación: Usar access_token del login en header Authorization: Bearer [token]
+
+¡Backend listo para producción! 

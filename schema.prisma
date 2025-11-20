@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  nombre    String
+  password  String
+  rol       Rol      @default(USUARIO)
+  descripcion String?  // description
+  urlImagen String?  // URL image profile
+  
+  // Relaciones
+  intereses        UsuarioInteres[]  // ✅ Corregido: relación en lugar de array
+  amigosEnviados     Amistad[] @relation("AmistadUsuarioEnvia")
+  amigosRecibidos    Amistad[] @relation("AmistadUsuarioRecibe")
+  parchesCreados     Parche[]  @relation("ParcheCreador")
+  parchesUnidos      UsuarioParche[]
+  eventosAsistidos   UsuarioEvento[]
+  lugaresFavoritos   UsuarioLugarFavorito[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UsuarioInteres {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int
+  interes   String   // "Rock", "Electrónica", "Deportes", etc.
+  
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+  
+  @@unique([usuarioId, interes])
+}
+
+model Amistad {
+  id          Int      @id @default(autoincrement())
+  usuarioEnviaId Int
+  usuarioRecibeId Int
+  estado      EstadoAmistad @default(PENDIENTE) // PENDIENTE, ACEPTADA, RECHAZADA
+  
+  // Relaciones
+  usuarioEnvia Usuario @relation("AmistadUsuarioEnvia", fields: [usuarioEnviaId], references: [id])
+  usuarioRecibe Usuario @relation("AmistadUsuarioRecibe", fields: [usuarioRecibeId], references: [id])
+  
+  createdAt DateTime @default(now())
+  
+  @@unique([usuarioEnviaId, usuarioRecibeId])
+}
+
+model Parche {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  descripcion String?
+  creadorId   Int
+  
+  // Relaciones
+  creador     Usuario          @relation("ParcheCreador", fields: [creadorId], references: [id])
+  miembros    UsuarioParche[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UsuarioParche {
+  id       Int     @id @default(autoincrement())
+  usuarioId Int
+  parcheId Int
+  
+  // Relaciones
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  parche  Parche  @relation(fields: [parcheId], references: [id])
+  
+  @@unique([usuarioId, parcheId])
+}
+
+model Lugar {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  direccion   String
+  tipo        TipoLugar // BAR, DISCOTECA, RESTAURANTE, CONCIERTO, etc.
+  coordenadas String?  // Latitud y longitud para mapas
+  
+  // Relaciones
+  precios     Precio[]
+  favoritos   UsuarioLugarFavorito[]
+  
+  createdAt DateTime @default(now())
+}
+
+model Precio {
+  id          Int      @id @default(autoincrement())
+  lugarId     Int
+  concepto    String   // "Entrada", "Cerveza", "Comida", etc.
+  valor       Float
+  moneda      String   @default("COP")
+  
+  // Relaciones
+  lugar       Lugar    @relation(fields: [lugarId], references: [id])
+  
+  createdAt DateTime @default(now())
+}
+
+model Evento {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  descripcion String?
+  urlImagen   String
+  latitud     String?
+  longitud    String?
+  
+  createdAt DateTime @default(now())
+}
+
+model UsuarioEvento {
+  id       Int     @id @default(autoincrement())
+  usuarioId Int
+  estado   EstadoAsistencia @default(INTERESADO) // INTERESADO, CONFIRMADO, ASISTIO
+  
+  // Relaciones
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+}
+
+model UsuarioLugarFavorito {
+  id       Int     @id @default(autoincrement())
+  usuarioId Int
+  lugarId Int
+  
+  // Relaciones
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  lugar  Lugar   @relation(fields: [lugarId], references: [id])
+  
+  @@unique([usuarioId, lugarId])
+}
+
+// ENUMS para tipos y estados
+enum Rol {
+  USUARIO
+  ORGANIZADOR
+  ADMIN
+}
+
+enum EstadoAmistad {
+  PENDIENTE
+  ACEPTADA
+  RECHAZADA
+}
+
+enum TipoLugar {
+  BAR
+  DISCOTECA
+  RESTAURANTE
+  CONCIERTO
+  TEATRO
+  CAFE
+  PARQUE
+}
+
+enum TipoEvento {
+  CONCIERTO
+  FIESTA
+  DEPORTIVO
+  CULTURAL
+  GASTRONOMICO
+  OTRO
+}
+
+enum EstadoAsistencia {
+  INTERESADO
+  CONFIRMADO
+  ASISTIO
+  CANCELADO
+}
